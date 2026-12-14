@@ -28,9 +28,20 @@ class Settings(BaseSettings):
     # Ollama Provider
     ollama_base_url: str = "http://localhost:11434"
 
+    # Audio Upload Limits
+    max_audio_upload_mb: int = 25
+
     # Google Provider
     google_api_key: str | None = None
     google_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
+    
+    # Numes Provider
+    numes_api_key: str | None = None
+    numes_base_url: str = "https://api.numes.ai/api/v1"
+
+    # OpenAI Provider
+    openai_api_key: str | None = None
+    openai_base_url: str = "https://api.openai.com/v1"
 
     model_config = SettingsConfigDict(
         env_file=".env", env_file_encoding="utf-8", extra="ignore"

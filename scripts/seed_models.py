@@ -19,6 +19,14 @@ DEFAULT_MODELS = [
     {"name": "text-embedding-004", "provider": "google"},
     # Local Multimodal Embedding Models
     {"name": "google/embeddinggemma-2", "provider": "sentence_transformer"},
+    # Numes Models
+    {"name": "deepseek/deepseek-v4.1-flash:free", "provider": "numes"},
+    {"name": "amazon/ergo-1.0:free", "provider": "numes"},
+    # OpenAI Audio Models
+    {"name": "gpt-transcribe", "provider": "openai"},
+    {"name": "gpt-4o-mini-transcribe", "provider": "openai"},
+    {"name": "gpt-4o-transcribe", "provider": "openai"},
+    {"name": "whisper-1", "provider": "openai"},
 ]
 
 
