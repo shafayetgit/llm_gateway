@@ -8,7 +8,9 @@ from app.core.db import AsyncSessionLocal
 from app.models.model_config import ModelConfig
 from app.providers.base import BaseLLMProvider
 from app.providers.google import GoogleProvider
+from app.providers.numes import NumesProvider
 from app.providers.ollama import OllamaProvider
+from app.providers.openai_provider import OpenAIProvider
 
 
 class ModelRouter:
@@ -16,6 +18,8 @@ class ModelRouter:
         self.providers: dict[str, BaseLLMProvider] = {
             "ollama": OllamaProvider(),
             "google": GoogleProvider(),
+            "numes": NumesProvider(),
+            "openai": OpenAIProvider(),
             "sentence_transformer": SentenceTransformerProvider(),
         }
         self.ttl = ttl_seconds

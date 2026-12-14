@@ -1,0 +1,41 @@
+services:
+  ollama:
+    image: alpine/ollama:latest
+    container_name: ollama-dev
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - llm-gateway-dev
+
+  # Optional: run the gateway itself inside Docker with:
+  #   docker compose -f compose.dev.yml --profile app up -d --build
+  llm-gateway:
+    profiles: ["app"]
+    build:
+      context: ./
+      dockerfile: Dockerfile.prod
+    container_name: llm-gateway-dev
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - PORT=8000
+      - OLLAMA_BASE_URL=http://ollama:11434
+    ports:
+      - "127.0.0.1:8002:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      ollama:
+        condition: service_started
+    networks:
+      - llm-gateway-dev
+
+volumes:
+  ollama_data:
+
+networks:
+  llm-gateway-dev:
+    driver: bridge
