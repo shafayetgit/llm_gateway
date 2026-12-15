@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     openai_api_key: str | None = None
     openai_base_url: str = "https://api.openai.com/v1"
 
+    # TokenHarbor Provider
+    tokenharbor_api_key: str | None = None
+    tokenharbor_base_url: str = "https://tokenharbor.ai/v1"
+
     model_config = SettingsConfigDict(
         env_file=".env", env_file_encoding="utf-8", extra="ignore"
     )

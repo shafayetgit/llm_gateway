@@ -1,12 +1,32 @@
+import logging
+
 from fastapi import HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+
+logger = logging.getLogger("uvicorn.error")
 
 
 def setup_exception_handlers(app):
 
     @app.exception_handler(HTTPException)
     async def http_exception_handler(request: Request, exc: HTTPException):
+        if exc.status_code >= 500:
+            logger.error(
+                "%s %s -> %s: %s",
+                request.method,
+                request.url.path,
+                exc.status_code,
+                exc.detail,
+            )
+        elif exc.status_code >= 400:
+            logger.warning(
+                "%s %s -> %s: %s",
+                request.method,
+                request.url.path,
+                exc.status_code,
+                exc.detail,
+            )
         return JSONResponse(
             status_code=exc.status_code,
             content={

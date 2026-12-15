@@ -2,7 +2,7 @@
 
 A high-performance, private, and authenticated LLM API Gateway built with **FastAPI**, **SQLAlchemy 2.0 (Async)**, and **PostgreSQL**. 
 
-This gateway acts as a secure reverse proxy between internal applications (LMS, ERP, CRM) and Large Language Model & Audio providers (**Ollama**, **Google Gemini**, **Numes AI**, **OpenAI**), exposing an **OpenAI-compatible REST API interface**.
+This gateway acts as a secure reverse proxy between internal applications (LMS, ERP, CRM) and Large Language Model & Audio providers (**Ollama**, **Google Gemini**, **Numes AI**, **OpenAI**, **TokenHarbor**), exposing an **OpenAI-compatible REST API interface**.
 
 ---
 
@@ -15,6 +15,7 @@ This gateway acts as a secure reverse proxy between internal applications (LMS, 
   - **Numes AI**: Cloud models via Numes's OpenAI-compatible API (e.g. `deepseek/deepseek-v4.1-flash:free`, `amazon/ergo-1.0:free`).
   - **SentenceTransformers**: Local multimodal embeddings (e.g. `google/embeddinggemma-2`) supporting text, images, `prompt_name` task prefixes, and MRL dimension truncation (`128`–`768`).
   - **OpenAI**: Cloud models for Speech-to-Text (`gpt-transcribe`, `gpt-4o-mini-transcribe`, `whisper-1`), chat completions, and embeddings.
+  - **TokenHarbor**: Unified OpenAI-compatible multi-model gateway (e.g. `deepseek-v4.1-flash:free`, `deepseek-v4-flash:free`, `mimo-v2.6-flash:free`).
 - **Dynamic Database Model Router**:
   - Models are dynamically registered and managed via the `model_configs` table in PostgreSQL.
   - High-performance in-memory TTL cache (60s) ensures near-instantaneous routing with zero database overhead on hot paths.
@@ -52,7 +53,7 @@ llm-gateway/
 │   ├── bootstrap/        # App startup modules (routes, docs, middlewares)
 │   ├── core/             # Core configurations, Auth, Security, & Dynamic Model Router
 │   ├── models/           # SQLAlchemy database entities (ApiKey, ModelConfig)
-│   ├── providers/        # Backend provider adapters (BaseLLMProvider, OllamaProvider, GoogleProvider, NumesProvider, OpenAIProvider, SentenceTransformerProvider)
+│   ├── providers/        # Backend provider adapters (BaseLLMProvider, OllamaProvider, GoogleProvider, NumesProvider, OpenAIProvider, TokenHarborProvider, SentenceTransformerProvider)
 │   ├── schemas/          # Pydantic validation schemas (ApiKey, OpenAI specs)
 │   ├── tests/            # Automated async pytest suite (PostgreSQL test DB)
 │   └── main.py           # Application entrypoint
@@ -76,6 +77,7 @@ llm-gateway/
 - *(Optional)* Local [Ollama](https://ollama.com/) instance running (default: `http://localhost:11434`)
 - *(Optional)* [Google AI Studio API Key](https://aistudio.google.com/apikey) for Gemini models
 - *(Optional)* [Numes AI API Key](https://numes.ai/) for Numes models
+- *(Optional)* [TokenHarbor Universal Key](https://tokenharbor.ai/docs/getting-started/quickstart) (`thk_live_...`) for TokenHarbor models
 
 ---
 
@@ -103,6 +105,8 @@ NUMES_API_KEY="your-numes-api-key"
 NUMES_BASE_URL="https://api.numes.ai/api/v1"
 OPENAI_API_KEY="your-openai-api-key"
 OPENAI_BASE_URL="https://api.openai.com/v1"
+TOKENHARBOR_API_KEY="your-tokenharbor-api-key"
+TOKENHARBOR_BASE_URL="https://tokenharbor.ai/v1"
 ```
 
 ---
