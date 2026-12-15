@@ -27,6 +27,12 @@ DEFAULT_MODELS = [
     {"name": "gpt-4o-mini-transcribe", "provider": "openai"},
     {"name": "gpt-4o-transcribe", "provider": "openai"},
     {"name": "whisper-1", "provider": "openai"},
+    # TokenHarbor Models
+    {"name": "deepseek-v4.1-flash:free", "provider": "tokenharbor"},
+    {"name": "deepseek-v4-flash:free", "provider": "tokenharbor"},
+    {"name": "mimo-v2.6-flash:free", "provider": "tokenharbor"},
+    {"name": "mimo-v2.5:free", "provider": "tokenharbor"},
+    {"name": "muse-ember-1.1:free", "provider": "tokenharbor"},
 ]
 
 
