@@ -11,6 +11,7 @@ from app.providers.google import GoogleProvider
 from app.providers.numes import NumesProvider
 from app.providers.ollama import OllamaProvider
 from app.providers.openai_provider import OpenAIProvider
+from app.providers.tokenharbor import TokenHarborProvider
 
 
 class ModelRouter:
@@ -20,6 +21,7 @@ class ModelRouter:
             "google": GoogleProvider(),
             "numes": NumesProvider(),
             "openai": OpenAIProvider(),
+            "tokenharbor": TokenHarborProvider(),
             "sentence_transformer": SentenceTransformerProvider(),
         }
         self.ttl = ttl_seconds

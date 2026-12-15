@@ -98,15 +98,18 @@ jobs:
           PORT="${VPS_PORT:-22}"
 
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
+          ssh-keygen -y -P "" -f ~/.ssh/deploy_key > /dev/null
+          ssh-keygen -lf ~/.ssh/deploy_key
           ssh-keyscan -p "$PORT" "$VPS_HOST" >> ~/.ssh/known_hosts
 
-          SSH_OPTS=(-i ~/.ssh/deploy_key -p "$PORT")
+          SSH_OPTS=(-i ~/.ssh/deploy_key -p "$PORT" -o BatchMode=yes -o IdentitiesOnly=yes)
+          SCP_OPTS=(-i ~/.ssh/deploy_key -P "$PORT" -o BatchMode=yes -o IdentitiesOnly=yes)
 
           # Ensure target directory exists and sync compose.yml without touching .env
           ssh "${SSH_OPTS[@]}" "${VPS_USER}@${VPS_HOST}" "mkdir -p '${VPS_DEPLOY_PATH}'"
-          scp -i ~/.ssh/deploy_key -P "$PORT" compose.yml "${VPS_USER}@${VPS_HOST}:${VPS_DEPLOY_PATH}/compose.yml"
+          scp "${SCP_OPTS[@]}" compose.yml "${VPS_USER}@${VPS_HOST}:${VPS_DEPLOY_PATH}/compose.yml"
 
           # Authenticate VPS to GHCR if GHCR_TOKEN is configured (required for private packages)
           if [ -n "${GHCR_TOKEN:-}" ]; then
