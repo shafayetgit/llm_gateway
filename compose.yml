@@ -1,5 +1,6 @@
 services:
   llm-gateway:
+    image: ${LLM_GATEWAY_IMAGE:-ghcr.io/shafayetgit/llm_gateway:latest}
     build:
       context: ./
       dockerfile: Dockerfile.prod
