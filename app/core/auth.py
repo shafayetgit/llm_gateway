@@ -4,10 +4,10 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Security, status
 from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.config import settings
-from app.core.db import get_db
+from app.core.db import get_session_factory
 from app.core.security import hash_api_key
 from app.models.api_key import ApiKey
 
@@ -19,9 +19,15 @@ async def verify_api_key(
     credentials: Annotated[
         HTTPAuthorizationCredentials | None, Security(bearer_scheme)
     ],
-    db: Annotated[AsyncSession, Depends(get_db)],
+    session_factory: Annotated[
+        async_sessionmaker[AsyncSession], Depends(get_session_factory)
+    ],
 ) -> ApiKey:
-    """Validates incoming client API key against database."""
+    """Validates incoming client API key using a short-lived DB session.
+
+    Opens and closes the session strictly around the lookup so pooled DB
+    connections are never held across slow upstream LLM or streaming calls.
+    """
     if not credentials or not credentials.credentials:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -32,10 +38,11 @@ async def verify_api_key(
     raw_key = credentials.credentials
     hashed = hash_api_key(raw_key)
 
-    result = await db.execute(
-        select(ApiKey).where(ApiKey.key_hash == hashed, ApiKey.is_active == True)
-    )
-    api_key_obj = result.scalar_one_or_none()
+    async with session_factory() as db:
+        result = await db.execute(
+            select(ApiKey).where(ApiKey.key_hash == hashed, ApiKey.is_active == True)
+        )
+        api_key_obj = result.scalar_one_or_none()
 
     if not api_key_obj:
         raise HTTPException(
