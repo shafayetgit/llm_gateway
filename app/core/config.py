@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     # Database
     database_url: str
     test_database_url: str = ""
+    db_pool_size: int = 10
+    db_max_overflow: int = 20
+    db_pool_timeout: int = 30
+    db_pool_recycle: int = 1800
 
     # Security
     secret_key: str

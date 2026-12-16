@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.pool import NullPool
 
-from app.core import get_db, settings
+from app.core import get_db, get_session_factory, settings
 from app.main import app
 from app.models.base import Base
 
@@ -52,6 +52,7 @@ async def override_db_dependency(TestingSessionLocal):
             yield session
 
     app.dependency_overrides[get_db] = _override_get_db
+    app.dependency_overrides[get_session_factory] = lambda: TestingSessionLocal
     yield
     app.dependency_overrides.clear()
 
